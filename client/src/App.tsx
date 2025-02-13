@@ -5,6 +5,7 @@ import { Toaster } from "@/components/ui/toaster";
 import NotFound from "@/pages/not-found";
 import Home from "@/pages/home";
 import ErrorData from "@/pages/error-data";
+import Compare from "@/pages/compare";
 import Header from "@/components/header";
 
 function Router() {
@@ -15,6 +16,7 @@ function Router() {
         <Switch>
           <Route path="/" component={Home} />
           <Route path="/errors/:id" component={ErrorData} />
+          <Route path="/compare" component={Compare} />
           <Route component={NotFound} />
         </Switch>
       </main>
