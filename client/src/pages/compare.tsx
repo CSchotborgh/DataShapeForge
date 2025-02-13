@@ -54,20 +54,38 @@ export default function Compare() {
       </Card>
 
       <div className="grid grid-cols-2 gap-4">
-        <Card className="p-4">
+        <Card className="p-4 max-h-[800px] overflow-auto">
           {leftFile && (
-            <>
-              <h3 className="font-medium mb-2">{leftFile.name}</h3>
-              <ExcelGrid data={leftFile.data as Record<string, any>} />
-            </>
+            <div className="space-y-6">
+              <h3 className="font-medium sticky top-0 bg-background p-2 border-b">
+                {leftFile.name}
+              </h3>
+              {Object.entries(leftFile.data as Record<string, any>).map(([sheetName, sheetData]) => (
+                <div key={sheetName} className="space-y-2">
+                  <h4 className="font-medium text-sm text-muted-foreground">
+                    Sheet: {sheetName}
+                  </h4>
+                  <ExcelGrid data={{ [sheetName]: sheetData }} />
+                </div>
+              ))}
+            </div>
           )}
         </Card>
-        <Card className="p-4">
+        <Card className="p-4 max-h-[800px] overflow-auto">
           {rightFile && (
-            <>
-              <h3 className="font-medium mb-2">{rightFile.name}</h3>
-              <ExcelGrid data={rightFile.data as Record<string, any>} />
-            </>
+            <div className="space-y-6">
+              <h3 className="font-medium sticky top-0 bg-background p-2 border-b">
+                {rightFile.name}
+              </h3>
+              {Object.entries(rightFile.data as Record<string, any>).map(([sheetName, sheetData]) => (
+                <div key={sheetName} className="space-y-2">
+                  <h4 className="font-medium text-sm text-muted-foreground">
+                    Sheet: {sheetName}
+                  </h4>
+                  <ExcelGrid data={{ [sheetName]: sheetData }} />
+                </div>
+              ))}
+            </div>
           )}
         </Card>
       </div>

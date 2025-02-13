@@ -30,7 +30,7 @@ export default function ExcelGrid({ data }: Props) {
     : [];
 
   return (
-    <div className="ag-theme-alpine w-full h-[600px] border border-border">
+    <div className="ag-theme-alpine w-full h-[400px] border border-border">
       <AgGridReact
         ref={gridRef}
         rowData={firstSheet}
