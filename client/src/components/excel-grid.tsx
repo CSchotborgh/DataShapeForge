@@ -1,14 +1,8 @@
-import { useEffect, useRef } from 'react';
+import { useRef } from 'react';
 import { AgGridReact } from 'ag-grid-react';
-import { 
-  ClientSideRowModelModule,
-  ValueFormatterParams,
-  ColDef,
-  ModuleRegistry,
-  GridApi
-} from 'ag-grid-community';
 import 'ag-grid-community/styles/ag-grid.css';
 import 'ag-grid-community/styles/ag-theme-alpine.css';
+import type { ValueFormatterParams, ColDef } from 'ag-grid-community';
 
 interface Props {
   data: Record<string, any>;
@@ -82,15 +76,13 @@ export default function ExcelGrid({ data }: Props) {
           filter: true,
           editable: true,
         }}
-        modules={[ClientSideRowModelModule]}
+        rowSelection={{ type: 'multiple' }}
+        enableCellTextSelection={true}
         copyHeadersToClipboard={true}
         rowHeight={25}
         headerHeight={32}
         suppressHorizontalScroll={false}
         suppressMovableColumns={false}
-        enableRangeSelection={true}
-        rowSelection="multiple"
-        enableCellTextSelection={true}
         ensureDomOrder={true}
         pagination={false}
         stopEditingWhenCellsLoseFocus={true}
