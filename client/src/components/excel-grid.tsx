@@ -4,8 +4,11 @@ import {
   ClientSideRowModelModule,
   ValueFormatterParams,
   ColDef,
-  ValidationModule 
+  ModuleRegistry,
+  GridApi
 } from 'ag-grid-community';
+import 'ag-grid-community/styles/ag-grid.css';
+import 'ag-grid-community/styles/ag-theme-alpine.css';
 
 interface Props {
   data: Record<string, any>;
@@ -79,20 +82,18 @@ export default function ExcelGrid({ data }: Props) {
           filter: true,
           editable: true,
         }}
-        modules={[ClientSideRowModelModule, ValidationModule]}
+        modules={[ClientSideRowModelModule]}
         copyHeadersToClipboard={true}
-        suppressPropertyNamesCheck={true}
         rowHeight={25}
         headerHeight={32}
         suppressHorizontalScroll={false}
         suppressMovableColumns={false}
-        undoRedoCellEditing={true}
+        enableRangeSelection={true}
         rowSelection="multiple"
         enableCellTextSelection={true}
         ensureDomOrder={true}
         pagination={false}
         stopEditingWhenCellsLoseFocus={true}
-        theme="legacy"
       />
     </div>
   );
