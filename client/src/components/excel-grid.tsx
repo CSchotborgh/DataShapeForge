@@ -80,7 +80,6 @@ export default function ExcelGrid({ data }: Props) {
           editable: true,
         }}
         modules={[ClientSideRowModelModule, ValidationModule]}
-        cellSelection={true}
         copyHeadersToClipboard={true}
         suppressPropertyNamesCheck={true}
         rowHeight={25}
@@ -88,12 +87,6 @@ export default function ExcelGrid({ data }: Props) {
         suppressHorizontalScroll={false}
         suppressMovableColumns={false}
         undoRedoCellEditing={true}
-        cellSelection={{
-          handle: {
-            fill: true,
-            range: true
-          }
-        }}
         rowSelection="multiple"
         enableCellTextSelection={true}
         ensureDomOrder={true}
