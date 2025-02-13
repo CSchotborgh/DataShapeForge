@@ -6,8 +6,6 @@ import {
   ColDef,
   ValidationModule 
 } from 'ag-grid-community';
-import 'ag-grid-community/styles/ag-grid.css';
-import 'ag-grid-community/styles/ag-theme-alpine.css';
 
 interface Props {
   data: Record<string, any>;
@@ -62,7 +60,6 @@ export default function ExcelGrid({ data }: Props) {
             styles.justifyContent = 'flex-end';
           }
 
-          // Add border for selected cell using CSS instead of isFocused
           return styles;
         }
       }))
@@ -83,8 +80,7 @@ export default function ExcelGrid({ data }: Props) {
           editable: true,
         }}
         modules={[ClientSideRowModelModule, ValidationModule]}
-        enableRangeSelection={true}
-        allowContextMenuWithControlKey={true}
+        cellSelection={true}
         copyHeadersToClipboard={true}
         suppressPropertyNamesCheck={true}
         rowHeight={25}
@@ -92,13 +88,18 @@ export default function ExcelGrid({ data }: Props) {
         suppressHorizontalScroll={false}
         suppressMovableColumns={false}
         undoRedoCellEditing={true}
-        enableFillHandle={true}
-        enableRangeHandle={true}
+        cellSelection={{
+          handle: {
+            fill: true,
+            range: true
+          }
+        }}
         rowSelection="multiple"
         enableCellTextSelection={true}
         ensureDomOrder={true}
         pagination={false}
         stopEditingWhenCellsLoseFocus={true}
+        theme="legacy"
       />
     </div>
   );

@@ -1,0 +1,44 @@
+[vite] connecting...
+[vite] connected.
+AG Grid: error #239 Theming API and CSS File Themes are both used in the same page. In v33 we released the Theming API as the new default method of styling the grid. See the migration docs https://www.ag-grid.com/react-data-grid/theming-migration/. Because no value was provided to the `theme` grid option it defaulted to themeQuartz. But the file (ag-grid.css) is also included and will cause styling issues. Either pass the string "legacy" to the theme grid option to use v32 style themes, or remove ag-grid.css from the page to use Theming API. 
+See https://www.ag-grid.com/react-data-grid/errors/239?_version_=33.1.0
+AG Grid: error #200 Unable to use enableRangeSelection as CellSelectionModule is not registered for gridId: 1.  Check if you have registered the module:
+
+import { ModuleRegistry } from 'ag-grid-community'; 
+import { CellSelectionModule } from 'ag-grid-enterprise'; 
+
+ModuleRegistry.registerModules([ CellSelectionModule ]); 
+
+For more info see: https://www.ag-grid.com/react-data-grid/modules/ 
+See https://www.ag-grid.com/react-data-grid/errors/200?_version_=33.1.0&gridId=1&gridScoped=true&rowModelType=clientSide&isUmd=false&moduleName=CellSelection&reasonOrId=enableRangeSelection
+AG Grid: error #200 Unable to use allowContextMenuWithControlKey as ContextMenuModule is not registered for gridId: 1.  Check if you have registered the module:
+
+import { ModuleRegistry } from 'ag-grid-community'; 
+import { ContextMenuModule } from 'ag-grid-enterprise'; 
+
+ModuleRegistry.registerModules([ ContextMenuModule ]); 
+
+For more info see: https://www.ag-grid.com/react-data-grid/modules/ 
+See https://www.ag-grid.com/react-data-grid/errors/200?_version_=33.1.0&gridId=1&gridScoped=true&rowModelType=clientSide&isUmd=false&moduleName=ContextMenu&reasonOrId=allowContextMenuWithControlKey
+AG Grid: error #200 Unable to use undoRedoCellEditing as UndoRedoEditModule is not registered for gridId: 1.  Check if you have registered the module:
+
+import { ModuleRegistry } from 'ag-grid-community'; 
+import { UndoRedoEditModule } from 'ag-grid-community'; 
+
+ModuleRegistry.registerModules([ UndoRedoEditModule ]); 
+
+For more info see: https://www.ag-grid.com/react-data-grid/modules/ 
+See https://www.ag-grid.com/react-data-grid/errors/200?_version_=33.1.0&gridId=1&gridScoped=true&rowModelType=clientSide&isUmd=false&moduleName=UndoRedoEdit&reasonOrId=undoRedoCellEditing
+AG Grid: error #200 Unable to use rowSelection as RowSelectionModule is not registered for gridId: 1.  Check if you have registered the module:
+
+import { ModuleRegistry } from 'ag-grid-community'; 
+import { RowSelectionModule } from 'ag-grid-community'; 
+
+ModuleRegistry.registerModules([ RowSelectionModule ]); 
+
+For more info see: https://www.ag-grid.com/react-data-grid/modules/ 
+See https://www.ag-grid.com/react-data-grid/errors/200?_version_=33.1.0&gridId=1&gridScoped=true&rowModelType=clientSide&isUmd=false&moduleName=SharedRowSelection&reasonOrId=rowSelection
+AG Grid: As of v32.2, enableRangeSelection is deprecated. Use `cellSelection = true` instead.
+AG Grid: As of v33, suppressPropertyNamesCheck is deprecated. `gridOptions` and `columnDefs` both have a `context` property that should be used for arbitrary user data. This means that column definitions and gridOptions should only contain valid properties making this property redundant.
+AG Grid: As of v32.2, enableFillHandle is deprecated. Use `cellSelection.handle` instead.
+AG Grid: As of v32.2, enableRangeHandle is deprecated. Use `cellSelection.handle` instead.
