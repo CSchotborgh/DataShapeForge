@@ -8,8 +8,8 @@ import type { ExcelFile } from "@shared/schema";
 
 export default function Home() {
   const [selectedFile, setSelectedFile] = useState<ExcelFile | null>(null);
-  
-  const { data: files = [], isLoading } = useQuery({
+
+  const { data: files = [], isLoading } = useQuery<ExcelFile[]>({
     queryKey: ["/api/files"],
   });
 
@@ -27,7 +27,7 @@ export default function Home() {
               <TabsTrigger value="template">Template</TabsTrigger>
             </TabsList>
             <TabsContent value="data">
-              <ExcelGrid data={selectedFile.data} />
+              <ExcelGrid data={selectedFile.data as Record<string, any>} />
             </TabsContent>
             <TabsContent value="template">
               <pre className="p-4 bg-muted rounded-lg">

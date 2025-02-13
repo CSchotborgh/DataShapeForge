@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { AgGridReact } from 'ag-grid-react';
+import { ClientSideRowModelModule } from 'ag-grid-community';
 import 'ag-grid-community/styles/ag-grid.css';
 import 'ag-grid-community/styles/ag-theme-alpine.css';
 
@@ -31,6 +32,7 @@ export default function ExcelGrid({ data }: Props) {
           flex: 1,
           minWidth: 100,
         }}
+        modules={[ClientSideRowModelModule]}
         enableRangeSelection={true}
         allowContextMenuWithControlKey={true}
         copyHeadersToClipboard={true}
