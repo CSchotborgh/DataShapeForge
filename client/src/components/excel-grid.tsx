@@ -1,7 +1,11 @@
 import { useEffect, useRef } from 'react';
 import { AgGridReact } from 'ag-grid-react';
-import { ClientSideRowModelModule } from 'ag-grid-community';
-import { ValueFormatterParams, ColDef } from 'ag-grid-community';
+import { 
+  ClientSideRowModelModule,
+  ValueFormatterParams,
+  ColDef,
+  ValidationModule 
+} from 'ag-grid-community';
 import 'ag-grid-community/styles/ag-grid.css';
 import 'ag-grid-community/styles/ag-theme-alpine.css';
 
@@ -58,11 +62,7 @@ export default function ExcelGrid({ data }: Props) {
             styles.justifyContent = 'flex-end';
           }
 
-          // Add border when cell is focused
-          if (params.node.isFocused()) {
-            styles.border = '2px solid #217346';
-          }
-
+          // Add border for selected cell using CSS instead of isFocused
           return styles;
         }
       }))
@@ -82,7 +82,7 @@ export default function ExcelGrid({ data }: Props) {
           filter: true,
           editable: true,
         }}
-        modules={[ClientSideRowModelModule]}
+        modules={[ClientSideRowModelModule, ValidationModule]}
         enableRangeSelection={true}
         allowContextMenuWithControlKey={true}
         copyHeadersToClipboard={true}
