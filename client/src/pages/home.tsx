@@ -14,23 +14,23 @@ export default function Home() {
   });
 
   return (
-    <div className="space-y-6">
-      <Card className="p-6">
+    <div className="space-y-4 max-w-full">
+      <Card className="p-6 mb-4">
         <FileUpload onUploadComplete={(file) => setSelectedFile(file)} />
       </Card>
 
       {selectedFile && (
-        <Card className="p-6">
-          <Tabs defaultValue="data">
-            <TabsList>
-              <TabsTrigger value="data">Data</TabsTrigger>
-              <TabsTrigger value="template">Template</TabsTrigger>
+        <Card className="p-4">
+          <Tabs defaultValue="data" className="w-full">
+            <TabsList className="mb-4">
+              <TabsTrigger value="data" className="px-4 py-2">Data</TabsTrigger>
+              <TabsTrigger value="template" className="px-4 py-2">Template</TabsTrigger>
             </TabsList>
-            <TabsContent value="data">
+            <TabsContent value="data" className="mt-0">
               <ExcelGrid data={selectedFile.data as Record<string, any>} />
             </TabsContent>
-            <TabsContent value="template">
-              <pre className="p-4 bg-muted rounded-lg">
+            <TabsContent value="template" className="mt-0">
+              <pre className="p-4 bg-muted rounded-lg overflow-auto max-h-[600px]">
                 {JSON.stringify(selectedFile.template, null, 2)}
               </pre>
             </TabsContent>

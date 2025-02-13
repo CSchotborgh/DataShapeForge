@@ -11,3 +11,44 @@
     @apply font-sans antialiased bg-background text-foreground;
   }
 }
+
+/* Excel-like styling for AG Grid */
+.ag-theme-alpine {
+  --ag-font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif;
+  --ag-font-size: 14px;
+  --ag-cell-horizontal-padding: 4px;
+  --ag-header-background-color: #f3f3f3;
+  --ag-header-foreground-color: #666;
+  --ag-row-hover-color: #e8f0fe;
+  --ag-selected-row-background-color: #e8f0fe;
+  --ag-row-border-color: #dde2eb;
+  --ag-cell-horizontal-border: solid 1px #dde2eb;
+  --ag-borders: none;
+  --ag-border-color: #dde2eb;
+  --ag-cell-focus-border-color: #217346;
+  --ag-range-selection-border-color: #217346;
+  --ag-range-selection-background-color: rgba(33, 115, 70, 0.1);
+}
+
+.ag-theme-alpine .ag-header {
+  border-bottom: 2px solid #d9d9d9;
+}
+
+.ag-theme-alpine .ag-header-cell {
+  font-weight: 600;
+  padding: 8px 4px;
+}
+
+.ag-theme-alpine .ag-cell {
+  border-right: 1px solid #dde2eb !important;
+  border-bottom: 1px solid #dde2eb !important;
+  padding: 4px 8px;
+}
+
+.ag-theme-alpine .ag-row {
+  border: none;
+}
+
+.ag-theme-alpine .ag-row-selected {
+  background-color: #e8f0fe;
+}

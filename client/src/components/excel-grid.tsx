@@ -18,12 +18,19 @@ export default function ExcelGrid({ data }: Props) {
         editable: true,
         resizable: true,
         sortable: true,
-        filter: true
+        filter: true,
+        headerClass: 'excel-header',
+        minWidth: 150,
+        flex: 1,
+        cellStyle: { 
+          display: 'flex', 
+          alignItems: 'center' 
+        }
       }))
     : [];
 
   return (
-    <div className="ag-theme-alpine w-full h-[600px]">
+    <div className="ag-theme-alpine w-full h-[600px] border border-border">
       <AgGridReact
         ref={gridRef}
         rowData={firstSheet}
@@ -31,12 +38,25 @@ export default function ExcelGrid({ data }: Props) {
         defaultColDef={{
           flex: 1,
           minWidth: 100,
+          resizable: true,
+          sortable: true,
+          filter: true,
+          editable: true,
         }}
         modules={[ClientSideRowModelModule]}
         enableRangeSelection={true}
         allowContextMenuWithControlKey={true}
         copyHeadersToClipboard={true}
         suppressPropertyNamesCheck={true}
+        rowHeight={25}
+        headerHeight={32}
+        suppressHorizontalScroll={false}
+        enableCellChangeFlash={true}
+        suppressMovableColumns={false}
+        undoRedoCellEditing={true}
+        enableFillHandle={true}
+        enableRangeHandle={true}
+        rowSelection="multiple"
       />
     </div>
   );
