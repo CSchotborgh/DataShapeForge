@@ -4,7 +4,7 @@ import { useMutation } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { Upload } from "lucide-react";
-import { apiRequest } from "@/lib/queryClient";
+import { queryClient } from "@/lib/queryClient";
 import type { ExcelFile } from "@shared/schema";
 
 interface Props {
@@ -13,12 +13,24 @@ interface Props {
 
 export default function FileUpload({ onUploadComplete }: Props) {
   const { toast } = useToast();
-  
+
   const uploadMutation = useMutation({
     mutationFn: async (file: File) => {
       const formData = new FormData();
       formData.append("file", file);
-      const res = await apiRequest("POST", "/api/upload", formData);
+
+      const res = await fetch("/api/upload", {
+        method: "POST",
+        body: formData,
+        // Important: Don't set Content-Type header, let the browser set it
+        credentials: "include",
+      });
+
+      if (!res.ok) {
+        const error = await res.text();
+        throw new Error(error);
+      }
+
       return res.json();
     },
     onSuccess: (data) => {
@@ -27,11 +39,12 @@ export default function FileUpload({ onUploadComplete }: Props) {
         description: `Uploaded ${data.name}`,
       });
       onUploadComplete(data);
+      queryClient.invalidateQueries({ queryKey: ["/api/files"] });
     },
-    onError: () => {
+    onError: (error) => {
       toast({
         title: "Upload failed",
-        description: "There was an error uploading your file",
+        description: error.message || "There was an error uploading your file",
         variant: "destructive",
       });
     },
@@ -48,7 +61,8 @@ export default function FileUpload({ onUploadComplete }: Props) {
     accept: {
       'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': ['.xlsx'],
       'text/csv': ['.csv']
-    }
+    },
+    maxFiles: 1
   });
 
   return (

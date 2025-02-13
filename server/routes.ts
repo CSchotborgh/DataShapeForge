@@ -5,14 +5,22 @@ import multer from "multer";
 import * as XLSX from "xlsx";
 import { insertExcelFileSchema } from "@shared/schema";
 
-const upload = multer({ storage: multer.memoryStorage() });
+const upload = multer({
+  storage: multer.memoryStorage(),
+  limits: {
+    fileSize: 10 * 1024 * 1024, // 10MB limit
+  },
+});
 
 export function registerRoutes(app: Express): Server {
   app.post("/api/upload", upload.single("file"), async (req, res) => {
     try {
       if (!req.file) {
+        console.error("Upload failed: No file provided");
         return res.status(400).json({ message: "No file uploaded" });
       }
+
+      console.log(`Processing file: ${req.file.originalname}`);
 
       const workbook = XLSX.read(req.file.buffer);
       const data: Record<string, unknown[]> = {};
@@ -20,6 +28,7 @@ export function registerRoutes(app: Express): Server {
       const errorData: Record<string, unknown> = {};
 
       workbook.SheetNames.forEach(sheetName => {
+        console.log(`Processing sheet: ${sheetName}`);
         const sheet = workbook.Sheets[sheetName];
         data[sheetName] = XLSX.utils.sheet_to_json(sheet);
         template[sheetName] = {
@@ -38,10 +47,13 @@ export function registerRoutes(app: Express): Server {
         mapping: {}
       });
 
+      console.log(`File processed successfully: ${file.id}`);
       res.json(file);
     } catch (error) {
       console.error('Upload error:', error);
-      res.status(500).json({ message: "Error processing file" });
+      res.status(500).json({ 
+        message: error instanceof Error ? error.message : "Error processing file" 
+      });
     }
   });
 
