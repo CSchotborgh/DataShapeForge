@@ -27,7 +27,12 @@ export class MemStorage implements IStorage {
 
   async createFile(insertFile: InsertExcelFile): Promise<ExcelFile> {
     const id = this.currentId++;
-    const file: ExcelFile = { ...insertFile, id };
+    const file = {
+      id,
+      ...insertFile,
+      errorData: insertFile.errorData ?? {},
+      mapping: insertFile.mapping ?? {}
+    };
     this.files.set(id, file);
     return file;
   }
@@ -35,7 +40,7 @@ export class MemStorage implements IStorage {
   async updateFile(id: number, updates: Partial<InsertExcelFile>): Promise<ExcelFile> {
     const file = await this.getFile(id);
     if (!file) throw new Error("File not found");
-    
+
     const updatedFile = { ...file, ...updates };
     this.files.set(id, updatedFile);
     return updatedFile;

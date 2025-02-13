@@ -15,10 +15,10 @@ export function registerRoutes(app: Express): Server {
       }
 
       const workbook = XLSX.read(req.file.buffer);
-      const data = {};
-      const template = {};
-      const errorData = {};
-      
+      const data: Record<string, unknown[]> = {};
+      const template: Record<string, unknown> = {};
+      const errorData: Record<string, unknown> = {};
+
       workbook.SheetNames.forEach(sheetName => {
         const sheet = workbook.Sheets[sheetName];
         data[sheetName] = XLSX.utils.sheet_to_json(sheet);
@@ -40,6 +40,7 @@ export function registerRoutes(app: Express): Server {
 
       res.json(file);
     } catch (error) {
+      console.error('Upload error:', error);
       res.status(500).json({ message: "Error processing file" });
     }
   });
@@ -61,6 +62,7 @@ export function registerRoutes(app: Express): Server {
       const file = await storage.updateFile(parseInt(req.params.id), updates);
       res.json(file);
     } catch (error) {
+      console.error('Update error:', error);
       res.status(400).json({ message: "Invalid update data" });
     }
   });
