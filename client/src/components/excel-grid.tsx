@@ -2,10 +2,11 @@ import { useRef } from 'react';
 import { AgGridReact } from 'ag-grid-react';
 import 'ag-grid-community/styles/ag-grid.css';
 import 'ag-grid-community/styles/ag-theme-alpine.css';
-import type { ValueFormatterParams, ColDef } from 'ag-grid-community';
+import type { ValueFormatterParams, ColDef, CellClassParams } from 'ag-grid-community';
 
 interface Props {
   data: Record<string, any>;
+  highlightedData?: any[];
 }
 
 function formatValue(params: ValueFormatterParams) {
@@ -29,12 +30,24 @@ function formatValue(params: ValueFormatterParams) {
   return value;
 }
 
-export default function ExcelGrid({ data }: Props) {
+export default function ExcelGrid({ data, highlightedData }: Props) {
   const gridRef = useRef<AgGridReact>(null);
 
   const firstSheet = Object.values(data)[0] as any[];
+
+  // Create a map of highlighted cells for efficient lookup
+  const highlightMap = new Map();
+  if (highlightedData) {
+    highlightedData.forEach((row, index) => {
+      const matchedColumns = row._matchedColumns || [];
+      matchedColumns.forEach(col => {
+        highlightMap.set(`${index}-${col}`, true);
+      });
+    });
+  }
+
   const columnDefs: ColDef[] = firstSheet?.length > 0
-    ? Object.keys(firstSheet[0]).map(key => ({
+    ? Object.keys(firstSheet[0]).filter(key => key !== '_matchedColumns').map(key => ({
         field: key,
         headerName: key,
         editable: true,
@@ -45,7 +58,7 @@ export default function ExcelGrid({ data }: Props) {
         minWidth: 150,
         flex: 1,
         valueFormatter: formatValue,
-        cellStyle: (params) => {
+        cellStyle: (params: CellClassParams) => {
           const styles: any = { 
             display: 'flex', 
             alignItems: 'center',
@@ -55,6 +68,12 @@ export default function ExcelGrid({ data }: Props) {
           // Right-align numbers
           if (typeof params.value === 'number') {
             styles.justifyContent = 'flex-end';
+          }
+
+          // Highlight matched cells
+          if (highlightMap.has(`${params.rowIndex}-${params.colDef.field}`)) {
+            styles.backgroundColor = 'rgba(33, 115, 70, 0.1)';
+            styles.fontWeight = 500;
           }
 
           return styles;

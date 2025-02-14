@@ -10,6 +10,7 @@ import type { ExcelFile } from "@shared/schema";
 interface FilteredData {
   original: Record<string, any>;
   filtered: Record<string, any>;
+  matches: Record<string, any>;
 }
 
 export default function Compare() {
@@ -32,29 +33,56 @@ export default function Compare() {
 
     const filterData = (sourceData: Record<string, any>) => {
       const filtered: Record<string, any> = {};
-      const templateColumns = Object.keys((templateData[Object.keys(templateData)[0]] as any[])[0] || {});
+      const matches: Record<string, any> = {};
+
+      // Get template columns from the first sheet
+      const templateSheet = Object.keys(templateData)[0];
+      const templateColumns = Object.keys((templateData[templateSheet] as any[])[0] || {});
 
       Object.entries(sourceData).forEach(([sheetName, rows]) => {
-        filtered[sheetName] = (rows as any[]).map(row => {
+        // Initialize filtered and matches arrays for this sheet
+        filtered[sheetName] = [];
+        matches[sheetName] = [];
+
+        // Convert rows to array if it's not already
+        const rowsArray = Array.isArray(rows) ? rows : [rows];
+
+        rowsArray.forEach((row: any) => {
           const filteredRow: Record<string, any> = {};
+          const matchedColumns: string[] = [];
+
+          // Check each template column
           templateColumns.forEach(col => {
             if (row.hasOwnProperty(col)) {
               filteredRow[col] = row[col];
+              matchedColumns.push(col);
             }
           });
-          return filteredRow;
+
+          // Only add rows that have matches
+          if (matchedColumns.length > 0) {
+            filtered[sheetName].push(filteredRow);
+            matches[sheetName].push({
+              ...filteredRow,
+              _matchedColumns: matchedColumns
+            });
+          }
         });
       });
 
       return {
         original: sourceData,
-        filtered
+        filtered,
+        matches
       };
     };
 
+    const leftFiltered = filterData(leftFile.data as Record<string, any>);
+    const rightFiltered = filterData(rightFile.data as Record<string, any>);
+
     setFilteredData({
-      left: filterData(leftFile.data as Record<string, any>),
-      right: filterData(rightFile.data as Record<string, any>)
+      left: leftFiltered,
+      right: rightFiltered
     });
   };
 
@@ -105,7 +133,7 @@ export default function Compare() {
                 <h3 className="font-medium">{leftFile.name}</h3>
                 <ExportButton
                   data={filteredData.left?.filtered || leftFile.data}
-                  filename={leftFile.name}
+                  filename={`${leftFile.name}_filtered`}
                 />
               </div>
               {Object.entries(
@@ -115,7 +143,10 @@ export default function Compare() {
                   <h4 className="font-medium text-sm text-muted-foreground">
                     Sheet: {sheetName}
                   </h4>
-                  <ExcelGrid data={{ [sheetName]: sheetData }} />
+                  <ExcelGrid 
+                    data={{ [sheetName]: sheetData }}
+                    highlightedData={filteredData.left?.matches?.[sheetName]}
+                  />
                 </div>
               ))}
             </div>
@@ -129,7 +160,7 @@ export default function Compare() {
                 <h3 className="font-medium">{rightFile.name}</h3>
                 <ExportButton
                   data={filteredData.right?.filtered || rightFile.data}
-                  filename={rightFile.name}
+                  filename={`${rightFile.name}_filtered`}
                 />
               </div>
               {Object.entries(
@@ -139,7 +170,10 @@ export default function Compare() {
                   <h4 className="font-medium text-sm text-muted-foreground">
                     Sheet: {sheetName}
                   </h4>
-                  <ExcelGrid data={{ [sheetName]: sheetData }} />
+                  <ExcelGrid 
+                    data={{ [sheetName]: sheetData }}
+                    highlightedData={filteredData.right?.matches?.[sheetName]}
+                  />
                 </div>
               ))}
             </div>
