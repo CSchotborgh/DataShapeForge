@@ -3,7 +3,11 @@ import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import multer from "multer";
 import * as XLSX from "xlsx";
+import sharp from "sharp";
+import { promises as fs } from "fs";
 import { insertExcelFileSchema } from "@shared/schema";
+import path from "path";
+import imageSize from "image-size";
 
 const upload = multer({
   storage: multer.memoryStorage(),
@@ -21,29 +25,71 @@ export function registerRoutes(app: Express): Server {
       }
 
       console.log(`Processing file: ${req.file.originalname}`);
+      const fileType = req.file.mimetype;
+      let data: Record<string, unknown[]> = {};
+      let template: Record<string, unknown> = {};
+      let preview: string | undefined;
 
-      const workbook = XLSX.read(req.file.buffer);
-      const data: Record<string, unknown[]> = {};
-      const template: Record<string, unknown> = {};
-      const errorData: Record<string, unknown> = {};
-
-      workbook.SheetNames.forEach(sheetName => {
-        console.log(`Processing sheet: ${sheetName}`);
-        const sheet = workbook.Sheets[sheetName];
-        data[sheetName] = XLSX.utils.sheet_to_json(sheet);
-        template[sheetName] = {
-          formulae: sheet["!formulae"] || [],
-          merges: sheet["!merges"] || [],
-          cols: sheet["!cols"] || [],
-          rows: sheet["!rows"] || []
+      if (fileType.includes('spreadsheet') || fileType === 'text/csv') {
+        // Process Excel/CSV files
+        const workbook = XLSX.read(req.file.buffer);
+        workbook.SheetNames.forEach(sheetName => {
+          console.log(`Processing sheet: ${sheetName}`);
+          const sheet = workbook.Sheets[sheetName];
+          data[sheetName] = XLSX.utils.sheet_to_json(sheet);
+          template[sheetName] = {
+            formulae: sheet["!formulae"] || [],
+            merges: sheet["!merges"] || [],
+            cols: sheet["!cols"] || [],
+            rows: sheet["!rows"] || []
+          };
+        });
+      } else if (fileType === 'text/plain') {
+        // Process text files
+        const content = req.file.buffer.toString('utf-8');
+        const lines = content.split('\n').map(line => line.trim()).filter(Boolean);
+        data = {
+          content: lines.map(line => ({ text: line }))
         };
-      });
+        template = { format: 'text' };
+      } else if (fileType.startsWith('image/')) {
+        // Process images
+        const metadata = await sharp(req.file.buffer).metadata();
+        const dimensions = imageSize(req.file.buffer);
+
+        // Create a thumbnail preview
+        const thumbnailBuffer = await sharp(req.file.buffer)
+          .resize(300, 300, { fit: 'inside' })
+          .toBuffer();
+
+        preview = `data:${fileType};base64,${thumbnailBuffer.toString('base64')}`;
+
+        data = {
+          metadata: [{
+            width: dimensions.width,
+            height: dimensions.height,
+            format: metadata.format,
+            space: metadata.space,
+            channels: metadata.channels,
+            depth: metadata.depth
+          }]
+        };
+
+        template = {
+          originalSize: {
+            width: dimensions.width,
+            height: dimensions.height
+          }
+        };
+      }
 
       const file = await storage.createFile({
         name: req.file.originalname,
+        type: fileType,
         data,
         template,
-        errorData,
+        preview,
+        errorData: {},
         mapping: {}
       });
 

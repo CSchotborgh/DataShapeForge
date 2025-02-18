@@ -22,7 +22,6 @@ export default function FileUpload({ onUploadComplete }: Props) {
       const res = await fetch("/api/upload", {
         method: "POST",
         body: formData,
-        // Important: Don't set Content-Type header, let the browser set it
         credentials: "include",
       });
 
@@ -60,7 +59,10 @@ export default function FileUpload({ onUploadComplete }: Props) {
     onDrop,
     accept: {
       'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': ['.xlsx'],
-      'text/csv': ['.csv']
+      'text/csv': ['.csv'],
+      'text/plain': ['.txt'],
+      'image/png': ['.png'],
+      'image/jpeg': ['.jpg', '.jpeg']
     },
     maxFiles: 1
   });
@@ -77,10 +79,10 @@ export default function FileUpload({ onUploadComplete }: Props) {
       <input {...getInputProps()} />
       <Upload className="w-12 h-12 mx-auto mb-4 text-muted-foreground" />
       <h3 className="text-lg font-medium mb-2">
-        Drop your Excel or CSV file here
+        Drop your file here
       </h3>
       <p className="text-sm text-muted-foreground mb-4">
-        or click to select a file
+        Supported formats: Excel, CSV, Text, PNG, JPEG
       </p>
       <Button disabled={uploadMutation.isPending}>
         {uploadMutation.isPending ? "Uploading..." : "Select File"}
