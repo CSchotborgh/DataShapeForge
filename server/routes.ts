@@ -65,51 +65,51 @@ export function registerRoutes(app: Express): Server {
 
         preview = `data:${fileType};base64,${thumbnailBuffer.toString('base64')}`;
 
-        // Initialize Tesseract worker
-        const worker = await createWorker();
-
         try {
-          // Initialize worker with English language
-          await worker.load();
-          await worker.loadLanguage('eng');
-          await worker.initialize('eng');
+          // Initialize Tesseract worker
+          const worker = await createWorker();
 
-          // Process image with OCR
-          const { data: { text, confidence } } = await worker.recognize(req.file.buffer);
+          try {
+            // Recognize text directly (worker comes pre-initialized)
+            const { data: { text, confidence } } = await worker.recognize(req.file.buffer);
 
-          // Split OCR text into lines and structure it
-          const lines = text.split('\n')
-            .map(line => line.trim())
-            .filter(Boolean);
+            // Split OCR text into lines and structure it
+            const lines = text.split('\n')
+              .map(line => line.trim())
+              .filter(Boolean);
 
-          // Convert OCR results to Excel-like structure
-          data = {
-            OCR_Results: lines.map((line, index) => ({
-              line_number: index + 1,
-              text: line,
-              confidence: Math.round(confidence || 0),
-              source: 'OCR'
-            }))
-          };
+            // Convert OCR results to Excel-like structure
+            data = {
+              OCR_Results: lines.map((line, index) => ({
+                line_number: index + 1,
+                text: line,
+                confidence: Math.round(confidence || 0),
+                source: 'OCR'
+              }))
+            };
 
-          template = {
-            originalSize: {
-              width: dimensions.width,
-              height: dimensions.height
-            },
-            metadata: {
-              format: metadata.format,
-              space: metadata.space,
-              channels: metadata.channels,
-              depth: metadata.depth
-            }
-          };
+            template = {
+              originalSize: {
+                width: dimensions.width,
+                height: dimensions.height
+              },
+              metadata: {
+                format: metadata.format,
+                space: metadata.space,
+                channels: metadata.channels,
+                depth: metadata.depth
+              }
+            };
+          } catch (error) {
+            console.error('OCR processing error:', error);
+            throw new Error('Failed to process image with OCR');
+          } finally {
+            // Always terminate the worker
+            await worker.terminate();
+          }
         } catch (error) {
-          console.error('OCR processing error:', error);
-          throw new Error('Failed to process image with OCR');
-        } finally {
-          // Always terminate the worker
-          await worker.terminate();
+          console.error('OCR worker initialization error:', error);
+          throw new Error('Failed to initialize OCR processing');
         }
       }
 
