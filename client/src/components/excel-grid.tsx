@@ -27,6 +27,11 @@ function formatValue(params: ValueFormatterParams) {
     return new Date(value).toLocaleDateString();
   }
 
+  // Return OCR confidence with percentage
+  if (params.column.getColId() === 'confidence') {
+    return `${value}%`;
+  }
+
   return value;
 }
 
@@ -49,14 +54,16 @@ export default function ExcelGrid({ data, highlightedData }: Props) {
   const columnDefs: ColDef[] = firstSheet?.length > 0
     ? Object.keys(firstSheet[0]).filter(key => key !== '_matchedColumns').map(key => ({
         field: key,
-        headerName: key,
+        headerName: key === 'text' ? 'OCR Text' : 
+                   key === 'line_number' ? 'Line #' : 
+                   key === 'confidence' ? 'Confidence' : key,
         editable: true,
         resizable: true,
         sortable: true,
         filter: true,
         headerClass: 'excel-header',
-        minWidth: 150,
-        flex: 1,
+        minWidth: key === 'text' ? 300 : 150,
+        flex: key === 'text' ? 2 : 1,
         valueFormatter: formatValue,
         cellStyle: (params: CellClassParams) => {
           const styles: any = { 
@@ -74,6 +81,18 @@ export default function ExcelGrid({ data, highlightedData }: Props) {
           if (highlightMap.has(`${params.rowIndex}-${params.colDef.field}`)) {
             styles.backgroundColor = 'rgba(33, 115, 70, 0.1)';
             styles.fontWeight = 500;
+          }
+
+          // Style OCR confidence levels
+          if (params.column.getColId() === 'confidence') {
+            const confidence = Number(params.value);
+            if (confidence >= 90) {
+              styles.color = '#15803d'; // Green for high confidence
+            } else if (confidence >= 70) {
+              styles.color = '#92400e'; // Orange for medium confidence
+            } else {
+              styles.color = '#dc2626'; // Red for low confidence
+            }
           }
 
           return styles;

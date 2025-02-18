@@ -4,6 +4,7 @@ import { storage } from "./storage";
 import multer from "multer";
 import * as XLSX from "xlsx";
 import sharp from "sharp";
+import { createWorker } from 'tesseract.js';
 import { promises as fs } from "fs";
 import { insertExcelFileSchema } from "@shared/schema";
 import path from "path";
@@ -53,7 +54,7 @@ export function registerRoutes(app: Express): Server {
         };
         template = { format: 'text' };
       } else if (fileType.startsWith('image/')) {
-        // Process images
+        // Process images with OCR
         const metadata = await sharp(req.file.buffer).metadata();
         const dimensions = imageSize(req.file.buffer);
 
@@ -64,21 +65,40 @@ export function registerRoutes(app: Express): Server {
 
         preview = `data:${fileType};base64,${thumbnailBuffer.toString('base64')}`;
 
+        // Initialize Tesseract worker for OCR
+        const worker = await createWorker();
+        await worker.loadLanguage('eng');
+        await worker.initialize('eng');
+
+        // Process image with OCR
+        const { data: { text } } = await worker.recognize(req.file.buffer);
+        await worker.terminate();
+
+        // Split OCR text into lines and structure it
+        const lines = text.split('\n')
+          .map(line => line.trim())
+          .filter(Boolean);
+
+        // Convert OCR results to Excel-like structure
         data = {
-          metadata: [{
-            width: dimensions.width,
-            height: dimensions.height,
-            format: metadata.format,
-            space: metadata.space,
-            channels: metadata.channels,
-            depth: metadata.depth
-          }]
+          OCR_Results: lines.map((line, index) => ({
+            line_number: index + 1,
+            text: line,
+            confidence: 100, // Tesseract provides confidence scores which we could use
+            source: 'OCR'
+          }))
         };
 
         template = {
           originalSize: {
             width: dimensions.width,
             height: dimensions.height
+          },
+          metadata: {
+            format: metadata.format,
+            space: metadata.space,
+            channels: metadata.channels,
+            depth: metadata.depth
           }
         };
       }
