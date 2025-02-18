@@ -10,15 +10,38 @@ interface Props {
 export default function ExportButton({ data, filename }: Props) {
   const handleExport = () => {
     const wb = XLSX.utils.book_new();
-    
+
     // Convert each sheet's data to worksheet
     Object.entries(data).forEach(([sheetName, sheetData]) => {
-      const ws = XLSX.utils.json_to_sheet(sheetData as any[]);
+      // Ensure data is an array
+      const dataArray = Array.isArray(sheetData) ? sheetData : [sheetData];
+
+      // Get all unique columns from the data
+      const allColumns = new Set<string>();
+      dataArray.forEach(row => {
+        Object.keys(row).forEach(key => allColumns.add(key));
+      });
+
+      // Create header row with all columns
+      const headers = Array.from(allColumns);
+
+      // Create array for XLSX with headers as first row
+      const excelData = [
+        headers,
+        ...dataArray.map(row => 
+          headers.map(header => row[header] || '') // Fill missing values with empty string
+        )
+      ];
+
+      // Convert to worksheet
+      const ws = XLSX.utils.aoa_to_sheet(excelData);
+
+      // Add worksheet to workbook
       XLSX.utils.book_append_sheet(wb, ws, sheetName);
     });
 
-    // Generate and download file
-    XLSX.writeFile(wb, `${filename}_export.xlsx`);
+    // Generate and download file with .csv extension
+    XLSX.writeFile(wb, `${filename}.csv`);
   };
 
   return (

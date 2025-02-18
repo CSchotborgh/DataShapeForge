@@ -31,8 +31,29 @@ export default function TemplateFilter({ onFilterApplied }: Props) {
       const buffer = await file.arrayBuffer();
       const workbook = XLSX.read(buffer);
       const sheetName = workbook.SheetNames[0];
+      const worksheet = workbook.Sheets[sheetName];
+
+      // Convert to JSON while preserving header names exactly as in the CSV
+      const jsonData = XLSX.utils.sheet_to_json(worksheet, { 
+        raw: false,
+        defval: '', // Default empty string for missing values
+        header: 1 // Use first row as headers
+      });
+
+      // Get headers from first row
+      const headers = jsonData[0];
+
+      // Convert remaining rows to objects with exact header names
+      const rows = jsonData.slice(1).map(row => {
+        const obj: Record<string, any> = {};
+        headers.forEach((header: string, index: number) => {
+          obj[header] = row[index] || '';
+        });
+        return obj;
+      });
+
       const templateData = {
-        [sheetName]: XLSX.utils.sheet_to_json(workbook.Sheets[sheetName])
+        [sheetName]: rows
       };
 
       setTemplate(templateData);
