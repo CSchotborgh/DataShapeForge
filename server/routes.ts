@@ -9,6 +9,7 @@ import { promises as fs } from "fs";
 import { insertExcelFileSchema } from "@shared/schema";
 import path from "path";
 import imageSize from "image-size";
+import { processImage, type DocumentType } from "./utils/image-processor";
 
 const upload = multer({
   storage: multer.memoryStorage(),
@@ -54,12 +55,11 @@ export function registerRoutes(app: Express): Server {
         };
         template = { format: 'text' };
       } else if (fileType.startsWith('image/')) {
-        // Process images with OCR
-        const metadata = await sharp(req.file.buffer).metadata();
-        const dimensions = imageSize(req.file.buffer);
+        // Process image with adaptive processing
+        const { buffer: processedBuffer, documentType, metadata } = await processImage(req.file.buffer);
 
         // Create a thumbnail preview
-        const thumbnailBuffer = await sharp(req.file.buffer)
+        const thumbnailBuffer = await sharp(processedBuffer) // Use processed buffer here
           .resize(300, 300, { fit: 'inside' })
           .toBuffer();
 
@@ -70,8 +70,8 @@ export function registerRoutes(app: Express): Server {
           const worker = await createWorker();
 
           try {
-            // Recognize text directly (worker comes pre-initialized)
-            const { data: { text, confidence } } = await worker.recognize(req.file.buffer);
+            // Recognize text with processed image
+            const { data: { text, confidence } } = await worker.recognize(processedBuffer);
 
             // Split OCR text into lines and structure it
             const lines = text.split('\n')
@@ -84,27 +84,28 @@ export function registerRoutes(app: Express): Server {
                 line_number: index + 1,
                 text: line,
                 confidence: Math.round(confidence || 0),
-                source: 'OCR'
+                source: 'OCR',
+                document_type: documentType
               }))
             };
 
             template = {
               originalSize: {
-                width: dimensions.width,
-                height: dimensions.height
+                width: metadata.width,
+                height: metadata.height
               },
               metadata: {
                 format: metadata.format,
                 space: metadata.space,
                 channels: metadata.channels,
-                depth: metadata.depth
+                depth: metadata.depth,
+                documentType
               }
             };
           } catch (error) {
             console.error('OCR processing error:', error);
             throw new Error('Failed to process image with OCR');
           } finally {
-            // Always terminate the worker
             await worker.terminate();
           }
         } catch (error) {

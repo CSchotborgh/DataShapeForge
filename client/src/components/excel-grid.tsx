@@ -13,6 +13,11 @@ function formatValue(params: ValueFormatterParams) {
   const value = params.value;
   if (value === null || value === undefined) return '';
 
+  // Handle document type display
+  if (params.column.getColId() === 'document_type') {
+    return value.charAt(0).toUpperCase() + value.slice(1);
+  }
+
   // Handle numbers
   if (typeof value === 'number') {
     // Check if it looks like currency
@@ -56,7 +61,8 @@ export default function ExcelGrid({ data, highlightedData }: Props) {
         field: key,
         headerName: key === 'text' ? 'OCR Text' : 
                    key === 'line_number' ? 'Line #' : 
-                   key === 'confidence' ? 'Confidence' : key,
+                   key === 'confidence' ? 'Confidence' :
+                   key === 'document_type' ? 'Document Type' : key,
         editable: true,
         resizable: true,
         sortable: true,
@@ -80,6 +86,12 @@ export default function ExcelGrid({ data, highlightedData }: Props) {
           // Highlight matched cells
           if (highlightMap.has(`${params.rowIndex}-${params.colDef.field}`)) {
             styles.backgroundColor = 'rgba(33, 115, 70, 0.1)';
+            styles.fontWeight = 500;
+          }
+
+          // Style document type cells
+          if (params.column.getColId() === 'document_type') {
+            styles.backgroundColor = 'rgba(0, 0, 0, 0.05)';
             styles.fontWeight = 500;
           }
 
