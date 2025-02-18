@@ -62,14 +62,20 @@ export default function ExcelGrid({ data, highlightedData }: Props) {
         headerName: key === 'text' ? 'OCR Text' : 
                    key === 'line_number' ? 'Line #' : 
                    key === 'confidence' ? 'Confidence' :
-                   key === 'document_type' ? 'Document Type' : key,
+                   key === 'document_type' ? 'Document Type' :
+                   key === 'conduitType' ? 'Conduit Type' :
+                   key === 'receptacle' ? 'Receptacle' :
+                   key === 'voltage' ? 'Voltage' :
+                   key === 'pricing' ? 'Price' :
+                   key === 'breaker' ? 'Breaker' :
+                   key === 'adder' ? 'Adder' : key,
         editable: true,
         resizable: true,
         sortable: true,
         filter: true,
         headerClass: 'excel-header',
-        minWidth: key === 'text' ? 300 : 150,
-        flex: key === 'text' ? 2 : 1,
+        minWidth: key === 'original_text' ? 300 : 150,
+        flex: key === 'original_text' ? 2 : 1,
         valueFormatter: formatValue,
         cellStyle: (params: CellClassParams) => {
           const styles: any = { 
@@ -78,8 +84,8 @@ export default function ExcelGrid({ data, highlightedData }: Props) {
             padding: '4px 8px'
           };
 
-          // Right-align numbers
-          if (typeof params.value === 'number') {
+          // Right-align numbers and prices
+          if (typeof params.value === 'number' || params.colDef.field?.includes('price')) {
             styles.justifyContent = 'flex-end';
           }
 
@@ -89,22 +95,28 @@ export default function ExcelGrid({ data, highlightedData }: Props) {
             styles.fontWeight = 500;
           }
 
-          // Style document type cells
-          if (params.column.getColId() === 'document_type') {
-            styles.backgroundColor = 'rgba(0, 0, 0, 0.05)';
-            styles.fontWeight = 500;
-          }
-
-          // Style OCR confidence levels
-          if (params.column.getColId() === 'confidence') {
-            const confidence = Number(params.value);
-            if (confidence >= 90) {
-              styles.color = '#15803d'; // Green for high confidence
-            } else if (confidence >= 70) {
-              styles.color = '#92400e'; // Orange for medium confidence
-            } else {
-              styles.color = '#dc2626'; // Red for low confidence
-            }
+          // Style specific columns
+          switch (params.column.getColId()) {
+            case 'document_type':
+            case 'conduitType':
+              styles.backgroundColor = 'rgba(0, 0, 0, 0.05)';
+              styles.fontWeight = 500;
+              break;
+            case 'confidence':
+              const confidence = Number(params.value);
+              if (confidence >= 90) {
+                styles.color = '#15803d'; // Green for high confidence
+              } else if (confidence >= 70) {
+                styles.color = '#92400e'; // Orange for medium confidence
+              } else {
+                styles.color = '#dc2626'; // Red for low confidence
+              }
+              break;
+            case 'pricing':
+            case 'adder':
+              styles.color = '#15803d'; // Green for pricing
+              styles.fontFamily = 'monospace';
+              break;
           }
 
           return styles;

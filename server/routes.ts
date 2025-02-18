@@ -10,6 +10,7 @@ import { insertExcelFileSchema } from "@shared/schema";
 import path from "path";
 import imageSize from "image-size";
 import { processImage, type DocumentType } from "./utils/image-processor";
+import { parseOCRText } from "./utils/text-parser"; // Fix import path
 
 const upload = multer({
   storage: multer.memoryStorage(),
@@ -73,20 +74,17 @@ export function registerRoutes(app: Express): Server {
             // Recognize text with processed image
             const { data: { text, confidence } } = await worker.recognize(processedBuffer);
 
-            // Split OCR text into lines and structure it
-            const lines = text.split('\n')
-              .map(line => line.trim())
-              .filter(Boolean);
+            // Parse the OCR text into structured data
+            const parsedRows = parseOCRText(text, documentType);
 
-            // Convert OCR results to Excel-like structure
+            // Update confidence scores
+            parsedRows.forEach(row => {
+              row.confidence = Math.round(confidence || 0);
+            });
+
+            // Convert OCR results to Excel-like structure matching template format
             data = {
-              OCR_Results: lines.map((line, index) => ({
-                line_number: index + 1,
-                text: line,
-                confidence: Math.round(confidence || 0),
-                source: 'OCR',
-                document_type: documentType
-              }))
+              OCR_Results: parsedRows
             };
 
             template = {
