@@ -4,7 +4,7 @@ import { storage } from "./storage";
 import multer from "multer";
 import * as XLSX from "xlsx";
 import sharp from "sharp";
-import { createWorker, createScheduler } from 'tesseract.js';
+import { createWorker } from 'tesseract.js';
 import { promises as fs } from "fs";
 import { insertExcelFileSchema } from "@shared/schema";
 import path from "path";
@@ -65,12 +65,8 @@ export function registerRoutes(app: Express): Server {
 
         preview = `data:${fileType};base64,${thumbnailBuffer.toString('base64')}`;
 
-        // Initialize Tesseract worker with proper configuration
-        const worker = await createWorker({
-          logger: progress => {
-            console.log('OCR Progress:', progress);
-          }
-        });
+        // Initialize Tesseract worker
+        const worker = await createWorker();
 
         try {
           // Initialize worker with English language
@@ -108,6 +104,9 @@ export function registerRoutes(app: Express): Server {
               depth: metadata.depth
             }
           };
+        } catch (error) {
+          console.error('OCR processing error:', error);
+          throw new Error('Failed to process image with OCR');
         } finally {
           // Always terminate the worker
           await worker.terminate();
