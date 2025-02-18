@@ -59,7 +59,7 @@ export function registerRoutes(app: Express): Server {
         const { buffer: processedBuffer, documentType, metadata } = await processImage(req.file.buffer);
 
         // Create a thumbnail preview
-        const thumbnailBuffer = await sharp(processedBuffer)
+        const thumbnailBuffer = await sharp(processedBuffer) // Use processed buffer here
           .resize(300, 300, { fit: 'inside' })
           .toBuffer();
 
@@ -78,26 +78,15 @@ export function registerRoutes(app: Express): Server {
               .map(line => line.trim())
               .filter(Boolean);
 
-            // Structure the data to match Excel layout
+            // Convert OCR results to Excel-like structure
             data = {
-              OCR_Results: lines.map((line, index) => {
-                // Try to parse the line into columns based on common patterns
-                const columns = line.split(/\s{2,}|\t/); // Split by multiple spaces or tabs
-
-                return {
-                  Order_QTY: columns[0] || '1',
-                  Type: columns[1] || '',
-                  Description: columns[2] || '',
-                  Price: columns[3] || '',
-                  Length: columns[4] || '',
-                  Voltage: columns[5] || '',
-                  Notes: columns[6] || '',
-                  line_number: index + 1,
-                  raw_text: line,
-                  confidence: Math.round(confidence || 0),
-                  document_type: documentType
-                };
-              })
+              OCR_Results: lines.map((line, index) => ({
+                line_number: index + 1,
+                text: line,
+                confidence: Math.round(confidence || 0),
+                source: 'OCR',
+                document_type: documentType
+              }))
             };
 
             template = {
@@ -139,8 +128,8 @@ export function registerRoutes(app: Express): Server {
       res.json(file);
     } catch (error) {
       console.error('Upload error:', error);
-      res.status(500).json({
-        message: error instanceof Error ? error.message : "Error processing file"
+      res.status(500).json({ 
+        message: error instanceof Error ? error.message : "Error processing file" 
       });
     }
   });
